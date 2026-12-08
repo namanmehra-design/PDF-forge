@@ -15,14 +15,11 @@ const PF = (function() {
     extract:   '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15l3-3 3 3"/>',
     organize:  '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     compress:  '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
-    repair:    '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>',
     rotate:    '<path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 11-.57-8.38"/>',
     pagenum:   '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><path d="M10 12h4"/><path d="M10 16h4"/>',
     watermark: '<path d="M12 22c6-3 10-7 10-13a4 4 0 00-8-3 4 4 0 00-8 3c0 6 4 10 10 13z"/>',
     edit:      '<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
     sign:      '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    protect:   '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
-    unlock:    '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/>',
     img2pdf:   '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
     pdf2img:   '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
     word:      '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M8 9h2"/>',
@@ -36,7 +33,6 @@ const PF = (function() {
     stamp:     '<circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/>',
     bates:     '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><path d="M9 17h6"/>',
     header:    '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><line x1="4" y1="8" x2="20" y2="8"/>',
-    pdfa:      '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6"/>',
     ai:        '<path d="M12 2a4 4 0 014 4v2a4 4 0 01-8 0V6a4 4 0 014-4z"/><path d="M6 12a6 6 0 0012 0"/><path d="M12 18v4"/><path d="M8 22h8"/>',
     chat:      '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
     ocr:       '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/><circle cx="12" cy="15" r="2"/><path d="M9 15h0"/><path d="M15 15h0"/>',
@@ -54,32 +50,29 @@ const PF = (function() {
     { id:'remove-pages',  name:'Remove Pages',        desc:'Delete specific pages from your PDF.',                 cat:'organize',     ic:'remove',   accept:'.pdf' },
     { id:'extract-pages', name:'Extract Pages',       desc:'Extract selected pages into a new PDF.',               cat:'organize',     ic:'extract',  accept:'.pdf' },
     { id:'organize',      name:'Organize PDF',        desc:'Drag and drop to reorder, rotate, or delete pages.',   cat:'organize',     ic:'organize', accept:'.pdf' },
-    { id:'compress',      name:'Compress PDF',        desc:'Reduce file size while keeping quality.',              cat:'optimize',     ic:'compress', accept:'.pdf' },
-    { id:'repair',        name:'Repair PDF',          desc:'Fix broken or corrupted PDF files.',                   cat:'optimize',     ic:'repair',   accept:'.pdf' },
+    { id:'compress',      name:'Compress PDF',        desc:'Re-saves with compact object streams and strips metadata; images aren\'t recompressed, so savings vary.', cat:'optimize',     ic:'compress', accept:'.pdf' },
     { id:'rotate',        name:'Rotate PDF',          desc:'Rotate all or specific pages.',                        cat:'edit',         ic:'rotate',   accept:'.pdf' },
     { id:'page-numbers',  name:'Add Page Numbers',    desc:'Insert page numbers at any position.',                 cat:'edit',         ic:'pagenum',  accept:'.pdf' },
-    { id:'watermark',     name:'Add Watermark',       desc:'Stamp text or image watermarks.',                      cat:'edit',         ic:'watermark',accept:'.pdf' },
-    { id:'edit',          name:'Edit PDF',            desc:'Add text, shapes, drawings, and annotations.',         cat:'edit',         ic:'edit',     accept:'.pdf' },
+    { id:'watermark',     name:'Add Watermark',       desc:'Stamp a text watermark across every page.',            cat:'edit',         ic:'watermark',accept:'.pdf' },
+    { id:'edit',          name:'Edit Document',       desc:'Edit PDF, Word, or HTML files right on the page: text, fonts, colors, alignment, and forms.', cat:'edit', ic:'edit', accept:'.pdf,.docx,.html,.htm' },
     { id:'crop',          name:'Crop PDF',            desc:'Trim margins and crop pages.',                         cat:'edit',         ic:'crop',     accept:'.pdf' },
-    { id:'flatten',       name:'Flatten PDF',         desc:'Merge annotations into the document permanently.',     cat:'edit',         ic:'flatten',  accept:'.pdf' },
+    { id:'flatten',       name:'Flatten PDF',         desc:'Make form fields permanent so they can\'t be edited.',  cat:'edit',         ic:'flatten',  accept:'.pdf' },
     { id:'headers',       name:'Headers & Footers',   desc:'Add custom headers and footers to pages.',             cat:'edit',         ic:'header',   accept:'.pdf' },
     { id:'bates',         name:'Bates Numbering',     desc:'Add sequential Bates numbers for legal docs.',         cat:'edit',         ic:'bates',    accept:'.pdf' },
     { id:'stamp',         name:'Stamps',              desc:'Add Approved, Draft, Confidential stamps.',            cat:'edit',         ic:'stamp',    accept:'.pdf' },
-    { id:'sign',          name:'Sign PDF',            desc:'Draw, type, or upload your signature.',                cat:'security',     ic:'sign',     accept:'.pdf' },
-    { id:'protect',       name:'Protect PDF',         desc:'Encrypt your PDF with a password.',                    cat:'security',     ic:'protect',  accept:'.pdf' },
-    { id:'unlock',        name:'Unlock PDF',          desc:'Remove password protection.',                          cat:'security',     ic:'unlock',   accept:'.pdf' },
+    { id:'sign',          name:'Sign PDF',            desc:'Draw your signature and place it on the last page.',   cat:'security',     ic:'sign',     accept:'.pdf' },
     { id:'redact',        name:'Redact PDF',          desc:'Permanently remove sensitive content.',                cat:'security',     ic:'redact',   accept:'.pdf' },
     { id:'compare',       name:'Compare PDFs',        desc:'Compare text differences between two PDFs.',           cat:'security',     ic:'compare',  accept:'.pdf', multi:true },
     { id:'jpg-to-pdf',    name:'JPG to PDF',          desc:'Convert images (JPG, PNG, WEBP) to PDF.',             cat:'convert-to',   ic:'img2pdf',  accept:'image/*', multi:true },
-    { id:'word-to-pdf',   name:'Word to PDF',         desc:'Convert DOCX documents to PDF.',                      cat:'convert-to',   ic:'word',     accept:'.doc,.docx' },
-    { id:'pptx-to-pdf',   name:'PowerPoint to PDF',   desc:'Convert PPTX presentations to PDF.',                  cat:'convert-to',   ic:'pptx',     accept:'.ppt,.pptx' },
+    { id:'word-to-pdf',   name:'Word to PDF',         desc:'Convert DOCX documents to PDF.',                      cat:'convert-to',   ic:'word',     accept:'.docx' },
+    { id:'html-to-word',  name:'HTML to Word',        desc:'Turn an HTML file or pasted HTML into a native Word document.', cat:'convert-to', ic:'word', accept:'.html,.htm' },
+    { id:'pptx-to-pdf',   name:'PowerPoint to PDF',   desc:'Extracts slide text into a PDF; layout and images aren\'t kept.', cat:'convert-to',   ic:'pptx',     accept:'.ppt,.pptx' },
     { id:'excel-to-pdf',  name:'Excel to PDF',        desc:'Convert Excel spreadsheets to PDF.',                  cat:'convert-to',   ic:'excel',    accept:'.xls,.xlsx,.csv' },
-    { id:'html-to-pdf',   name:'HTML to PDF',         desc:'Convert any webpage URL to PDF.',                     cat:'convert-to',   ic:'html' },
+    { id:'html-to-pdf',   name:'HTML to PDF',         desc:'Convert an HTML file or pasted HTML to PDF.',         cat:'convert-to',   ic:'html',     accept:'.html,.htm' },
     { id:'pdf-to-jpg',    name:'PDF to JPG',          desc:'Convert each page to a JPG image.',                   cat:'convert-from', ic:'pdf2img',  accept:'.pdf' },
-    { id:'pdf-to-word',   name:'PDF to Word',         desc:'Extract text to editable format.',                    cat:'convert-from', ic:'word',     accept:'.pdf' },
-    { id:'pdf-to-pptx',   name:'PDF to PowerPoint',   desc:'Convert pages to presentation slides.',               cat:'convert-from', ic:'pptx',     accept:'.pdf' },
+    { id:'pdf-to-word',   name:'PDF to Word',         desc:'Rebuild PDF text as an editable Word document.',      cat:'convert-from', ic:'word',     accept:'.pdf' },
+    { id:'pdf-to-pptx',   name:'PDF to PowerPoint',   desc:'Turns each page into an image slide in a real .pptx.', cat:'convert-from', ic:'pptx',     accept:'.pdf' },
     { id:'pdf-to-excel',  name:'PDF to Excel',        desc:'Extract tables from PDF to CSV.',                     cat:'convert-from', ic:'excel',    accept:'.pdf' },
-    { id:'pdf-to-pdfa',   name:'PDF to PDF/A',        desc:'Convert to archival-standard format.',                cat:'convert-from', ic:'pdfa',     accept:'.pdf' },
     { id:'ai-summarize',  name:'AI Summarize',        desc:'Get an AI-powered summary of your PDF document.',     cat:'ai',           ic:'ai',       accept:'.pdf' },
     { id:'ai-chat',       name:'Chat with PDF',       desc:'Ask questions about your PDF using AI.',              cat:'ai',           ic:'chat',     accept:'.pdf' },
     { id:'ai-ocr',        name:'OCR (Text Recognition)', desc:'Extract text from scanned PDFs and images.',       cat:'ai',           ic:'ocr',      accept:'.pdf' },
@@ -98,7 +91,6 @@ const PF = (function() {
 
   let files = [];
   let currentTool = null;
-  let _watcherInterval = null;
 
   // ===== Utilities =====
   function toast(msg) {
@@ -118,18 +110,13 @@ const PF = (function() {
     return new Promise((r, j) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = j; f.readAsArrayBuffer(file); });
   }
 
-  function readURL(file) {
-    return new Promise((r, j) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = j; f.readAsDataURL(file); });
-  }
-
   function parseRanges(str, max) {
     const s = new Set();
-    str.split(',').forEach(p => {
-      p = p.trim();
-      if (p.includes('-')) {
-        const [a,b] = p.split('-').map(Number);
-        for (let i = Math.max(1,a); i <= Math.min(max,b); i++) s.add(i-1);
-      } else { const n = parseInt(p); if (n>=1 && n<=max) s.add(n-1); }
+    String(str).split(',').forEach(p => {
+      const m = p.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) return;
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      for (let i = Math.max(1,a); i <= Math.min(max,b); i++) s.add(i-1);
     });
     return [...s].sort((a,b)=>a-b);
   }
@@ -147,7 +134,7 @@ const PF = (function() {
     document.getElementById('rInfo').textContent = info;
     document.getElementById('rBtn').onclick = () => {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = fname; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
     };
     sec.classList.add('on');
   }
@@ -200,7 +187,18 @@ const PF = (function() {
   function search(val) { renderGrid('all', val); }
 
   // ===== Navigation =====
+  // Leaving the current tool (C10/C22): confirm discarding unsaved editor edits, close the playground, reset tool state
+  function leaveEditor() {
+    if (currentTool?.id === 'edit' && typeof PFPlayground !== 'undefined') {
+      if (PFPlayground.isDirty() && !confirm('Discard unsaved edits?')) return false;
+      PFPlayground.close();
+    }
+    currentTool = null; files = [];
+    return true;
+  }
+
   function nav(f) {
+    if (!leaveEditor()) return;
     // Close dashboard if open
     const dash = document.getElementById('dashView');
     if (dash) dash.style.display = 'none';
@@ -212,33 +210,44 @@ const PF = (function() {
   }
 
   function goHome() {
+    if (!leaveEditor()) return;
     const dash = document.getElementById('dashView');
     if (dash) dash.style.display = 'none';
     document.getElementById('homeView').style.display = '';
     document.getElementById('workspace').classList.remove('open');
-    currentTool = null; files = [];
-    if (_watcherInterval) { clearInterval(_watcherInterval); _watcherInterval = null; }
   }
 
-  function openTool(id) {
+  function openTool(id, opts) {
     const tool = TOOLS.find(t => t.id === id);
-    if (!tool) return;
-    currentTool = tool; files = [];
+    if (!tool || !leaveEditor()) return;
+    currentTool = tool;
     document.getElementById('homeView').style.display = 'none';
-    document.getElementById('workspace').classList.add('open');
+    const ws = document.getElementById('workspace');
+    ws.classList.add('open');
+    ws.classList.toggle('wide', id === 'edit');
     document.getElementById('wsTitle').textContent = tool.name;
     document.getElementById('wsDesc').textContent = tool.desc;
     window.scrollTo(0, 0);
-    buildWorkspace(tool);
+    buildWorkspace(tool, opts);
   }
 
   // ===== File handling =====
-  function handleFiles(e, listId) {
-    const newFiles = Array.from(e.target.files);
-    if (currentTool?.multi) files.push(...newFiles);
+  function addFiles(newFiles, listId) {
+    if (currentTool.multi) files.push(...newFiles);
     else files = newFiles.slice(0,1);
     renderFileList(listId);
+  }
+
+  function handleFiles(e, listId) {
+    addFiles(Array.from(e.target.files), listId);
     e.target.value = '';
+  }
+
+  // Matches a file against an accept list like '.pdf', '.xls,.xlsx' or 'image/*'
+  function accepts(file, accept) {
+    if (!accept) return true;
+    const name = file.name.toLowerCase();
+    return accept.split(',').some(a => a.endsWith('/*') ? file.type.startsWith(a.slice(0,-1)) : name.endsWith(a));
   }
 
   function renderFileList(id) {
@@ -249,7 +258,7 @@ const PF = (function() {
       d.className = 'fitem'; d.draggable = true; d.dataset.idx = i;
       d.innerHTML = `
         <div class="fi-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/></svg></div>
-        <div class="fi-info"><div class="fi-name">${f.name}</div><div class="fi-size">${fmtBytes(f.size)}</div></div>
+        <div class="fi-info"><div class="fi-name">${PFHtml.escape(f.name)}</div><div class="fi-size">${fmtBytes(f.size)}</div></div>
         <button class="fi-rm" onclick="PF.rmFile(${i},'${id}')">&#10005;</button>`;
       // Drag reorder
       d.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', i); d.style.opacity='0.4'; });
@@ -259,20 +268,20 @@ const PF = (function() {
       d.addEventListener('drop', e => {
         e.preventDefault(); d.style.borderColor='var(--glass-border)';
         const from = parseInt(e.dataTransfer.getData('text/plain'));
+        if (!Number.isInteger(from)) return;
+        e.stopPropagation();
         const item = files.splice(from,1)[0]; files.splice(i,0,item);
         renderFileList(id);
       });
       c.appendChild(d);
     });
+    PDFTools.filesChanged(currentTool);
   }
 
   function rmFile(i, id) { files.splice(i,1); renderFileList(id); }
 
   // ===== Workspace builder =====
   function dropHTML(accept, multi, listId) {
-    if (currentTool?.id === 'html-to-pdf') {
-      return `<div class="opts"><h4>Enter URL</h4><div class="opt-row"><label>Webpage URL</label><input type="text" id="urlIn" placeholder="https://example.com" style="max-width:100%;flex:1"></div></div>`;
-    }
     return `
       <div class="drop" id="dropZone">
         <input type="file" id="fileIn" accept="${accept||'*'}" ${multi?'multiple':''} onchange="PF.handleFiles(event,'${listId}')">
@@ -294,18 +303,15 @@ const PF = (function() {
       </div>`;
   }
 
-  function buildWorkspace(tool) {
+  function buildWorkspace(tool, opts) {
     const b = document.getElementById('wsBody');
-    // Use tools.js functions to generate tool-specific UI
-    if (typeof PDFTools !== 'undefined' && PDFTools.buildUI) {
-      b.innerHTML = PDFTools.buildUI(tool, dropHTML, resultHTML);
-      PDFTools.setupWatchers(tool);
-    } else {
-      b.innerHTML = dropHTML(tool.accept, tool.multi, 'fl') + resultHTML();
+    if (tool.id === 'edit') {
+      b.innerHTML = '';
+      PFPlayground.open(b, { file: opts?.file });
+      return;
     }
+    b.innerHTML = PDFTools.buildUI(tool, dropHTML, resultHTML);
   }
-
-  function toggleAuth() { toast('Auth coming soon with Firebase!'); }
 
   // ===== Init =====
   function init() {
@@ -315,12 +321,10 @@ const PF = (function() {
     document.addEventListener('dragover', e => e.preventDefault());
     document.addEventListener('drop', e => {
       e.preventDefault();
-      if (!currentTool) return;
-      const newFiles = Array.from(e.dataTransfer.files);
-      if (currentTool.multi) files.push(...newFiles);
-      else files = newFiles.slice(0,1);
+      if (!currentTool || currentTool.id === 'edit') return;
+      const newFiles = Array.from(e.dataTransfer.files).filter(f => accepts(f, currentTool.accept));
       const fl = document.querySelector('.flist');
-      if (fl) renderFileList(fl.id);
+      if (newFiles.length && fl) addFiles(newFiles, fl.id);
     });
   }
 
@@ -328,14 +332,11 @@ const PF = (function() {
 
   // Public API
   return {
-    goHome, nav, filter, search, openTool,
-    handleFiles, rmFile, toggleAuth,
-    toast, fmtBytes, readBuf, readURL, parseRanges,
+    goHome, nav, filter, search, openTool, leaveEditor,
+    handleFiles, rmFile,
+    toast, fmtBytes, readBuf, parseRanges,
     showProg, hideProg, showResult,
-    get files() { return files; },
-    set files(v) { files = v; },
-    get currentTool() { return currentTool; },
-    icon, dropHTML, resultHTML, TOOLS, CAT_META
+    get files() { return files; }
   };
 
 })();

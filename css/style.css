@@ -120,7 +120,7 @@ header {
 .hero::before {
   content: ''; position: absolute; top: -40px; left: 50%;
   transform: translateX(-50%);
-  width: 700px; height: 500px;
+  width: min(700px, 100%); height: 500px;
   background: radial-gradient(ellipse at center, rgba(59,130,246,0.08) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -238,6 +238,7 @@ header {
   position: relative; z-index: 1;
 }
 .workspace.open { display: block; }
+.workspace.wide { max-width: 1440px; }
 
 .ws-head {
   display: flex; align-items: center; gap: 14px;
@@ -263,7 +264,7 @@ header {
   background: var(--glass2); position: relative;
   transition: var(--transition);
 }
-.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-glow); }
+.drop:hover { border-color: var(--accent); background: var(--accent-glow); }
 .drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .drop svg { margin-bottom: 12px; color: var(--accent); }
 .drop h3 { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
@@ -316,8 +317,7 @@ header {
 
 .opt-row select,
 .opt-row input[type="text"],
-.opt-row input[type="number"],
-.opt-row input[type="password"] {
+.opt-row input[type="number"] {
   padding: 8px 12px; border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border2);
   background: rgba(0,0,0,0.25); color: var(--text);
@@ -326,8 +326,16 @@ header {
   transition: var(--transition);
 }
 .opt-row select:focus, .opt-row input:focus { border-color: var(--accent); }
+.opts textarea {
+  display: block; width: 100%; resize: vertical;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border2);
+  background: rgba(0,0,0,0.25); color: var(--text);
+  font: 400 12px/1.5 ui-monospace, Menlo, monospace;
+  outline: none; transition: var(--transition);
+}
+.opts textarea:focus { border-color: var(--accent); }
 .opt-row input[type="range"] { flex: 1; max-width: 260px; accent-color: var(--accent); }
-.opt-row input[type="color"] { width: 30px; height: 30px; border: none; background: none; cursor: pointer; border-radius: 6px; }
 
 /* Buttons */
 .btn {
@@ -362,36 +370,6 @@ header {
 .result svg { margin-bottom: 8px; color: var(--accent2); }
 .result h3 { font-size: 17px; margin-bottom: 5px; font-weight: 700; }
 .result p { color: var(--text2); font-size: 13px; }
-
-/* ========== EDITOR ========== */
-.editor {
-  margin-top: 18px; background: var(--bg2);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius); overflow: hidden;
-}
-.ed-toolbar {
-  display: flex; gap: 3px; padding: 8px 12px;
-  background: var(--glass2);
-  border-bottom: 1px solid var(--glass-border);
-  flex-wrap: wrap; align-items: center;
-}
-.ed-toolbar button {
-  padding: 6px 11px; border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent; color: var(--text2);
-  font: 500 12px/1 'DM Sans', system-ui;
-  cursor: pointer; transition: var(--transition);
-  display: flex; align-items: center; gap: 4px;
-}
-.ed-toolbar button:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-.ed-toolbar button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-.ed-toolbar .sep { width: 1px; height: 18px; background: var(--glass-border); margin: 0 4px; }
-.ed-canvas-wrap {
-  padding: 18px; display: flex;
-  justify-content: center; overflow: auto;
-  max-height: 600px; background: #1a1c24;
-}
-.ed-canvas-wrap canvas { max-width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.5); cursor: crosshair; }
 
 /* Page grid (organize) */
 .pgrid {
