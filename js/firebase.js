@@ -6,7 +6,7 @@
 const PFAuth = (function() {
 
   let auth, db, user = null;
-  const GEMINI_KEY = ''; // User sets this in settings
+  const esc = s => PFHtml.escape(String(s));
 
   // ===== Firebase Init =====
   function init() {
@@ -42,7 +42,6 @@ const PFAuth = (function() {
   // ===== UI Updates =====
   function updateUI(u) {
     const authArea = document.getElementById('headerAuth');
-    const dashNav = document.getElementById('dashNav');
     
     if (u) {
       const name = u.displayName || u.email?.split('@')[0] || 'User';
@@ -53,15 +52,13 @@ const PFAuth = (function() {
         <button class="hdr-btn" onclick="PFAuth.showDashboard()" title="My Files">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </button>
-        <div class="hdr-avatar" onclick="PFAuth.showProfile()" title="${name}">
-          ${photo ? '<img src="'+photo+'" alt="">' : '<span>'+initial+'</span>'}
+        <div class="hdr-avatar" onclick="PFAuth.showProfile()" title="${esc(name)}">
+          ${photo ? '<img src="'+esc(photo)+'" alt="">' : '<span>'+esc(initial)+'</span>'}
         </div>`;
-      if (dashNav) dashNav.style.display = '';
     } else {
       if (authArea) authArea.innerHTML = `
         <button class="hdr-btn signin-btn" onclick="PFAuth.showLogin()">Sign In</button>
         <button class="hdr-btn signup-btn" onclick="PFAuth.showSignup()">Sign Up Free</button>`;
-      if (dashNav) dashNav.style.display = 'none';
     }
   }
 
@@ -165,7 +162,7 @@ const PFAuth = (function() {
   // ===== Dashboard =====
   function showDashboard() {
     if (!user) return showLogin();
-    
+    if (!PF.leaveEditor()) return;
     document.getElementById('homeView').style.display = 'none';
     document.getElementById('workspace').classList.remove('open');
     
@@ -216,7 +213,7 @@ const PFAuth = (function() {
       if (currentFolder) {
         try {
           const folderDoc = await db.collection('users').doc(user.uid).collection('files').doc(currentFolder).get();
-          if (folderDoc.exists) trail += ' / <span>' + folderDoc.data().name + '</span>';
+          if (folderDoc.exists) trail += ' / <span>' + esc(folderDoc.data().name) + '</span>';
         } catch(e) {}
       }
       bc.innerHTML = trail;
@@ -257,9 +254,10 @@ const PFAuth = (function() {
           <div class="dash-item-icon folder-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
           </div>
-          <div class="dash-item-name">${f.name}</div>
-          <div class="dash-item-meta">${f.count || 0} items</div>
-          <button class="dash-item-menu" onclick="event.stopPropagation();PFAuth.fileMenu('${f.id}','folder',event)">...</button>`;
+          <div class="dash-item-name">${esc(f.name)}</div>
+          <div class="dash-item-meta">${esc(f.count || 0)} items</div>
+          <button class="dash-item-menu">...</button>`;
+        el.querySelector('.dash-item-menu').onclick = e => { e.stopPropagation(); fileMenu(f.id, 'folder', e); };
         grid.appendChild(el);
       });
       
@@ -270,16 +268,17 @@ const PFAuth = (function() {
           <div class="dash-item-icon file-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8Z"/><path d="M14 2v6h6"/></svg>
           </div>
-          <div class="dash-item-name">${f.name}</div>
-          <div class="dash-item-meta">${f.size ? PF.fmtBytes(f.size) : ''} ${f.tool ? '| ' + f.tool : ''}</div>
+          <div class="dash-item-name">${esc(f.name)}</div>
+          <div class="dash-item-meta">${f.size ? PF.fmtBytes(f.size) : ''} ${f.tool ? '| ' + esc(f.tool) : ''}</div>
           <div class="dash-item-date">${f.created?.toDate ? timeAgo(f.created.toDate()) : ''}</div>
-          <button class="dash-item-menu" onclick="event.stopPropagation();PFAuth.fileMenu('${f.id}','file',event)">...</button>`;
+          <button class="dash-item-menu">...</button>`;
+        el.querySelector('.dash-item-menu').onclick = e => { e.stopPropagation(); fileMenu(f.id, 'file', e); };
         el.onclick = () => downloadFile(f);
         grid.appendChild(el);
       });
       
     } catch(e) {
-      grid.innerHTML = '<div class="dash-empty"><p>Error loading files: ' + e.message + '</p></div>';
+      grid.innerHTML = '<div class="dash-empty"><p>Error loading files: ' + esc(e.message) + '</p></div>';
     }
   }
 
@@ -293,32 +292,6 @@ const PFAuth = (function() {
   }
 
   // ===== File Operations =====
-  async function saveFile(name, blob, toolName) {
-    if (!user || !db) return;
-    try {
-      // Convert blob to base64 for Firestore (files under 1MB)
-      const reader = new FileReader();
-      const base64 = await new Promise((res, rej) => {
-        reader.onload = () => res(reader.result);
-        reader.onerror = rej;
-        reader.readAsDataURL(blob);
-      });
-      
-      await db.collection('users').doc(user.uid).collection('files').add({
-        name: name,
-        size: blob.size,
-        type: 'file',
-        mimeType: blob.type,
-        tool: toolName || '',
-        parent: currentFolder || 'root',
-        data: blob.size < 1048576 ? base64 : null, // Only store if under 1MB
-        created: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    } catch(e) {
-      console.error('Save file error:', e);
-    }
-  }
-
   async function uploadFiles(fileList) {
     if (!user) return;
     for (const file of fileList) {
@@ -390,8 +363,11 @@ const PFAuth = (function() {
     const menu = document.createElement('div');
     menu.className = 'ctx-menu';
     menu.innerHTML = `
-      <button onclick="PFAuth.renameFile('${id}');this.closest('.ctx-menu').remove()">Rename</button>
-      <button onclick="PFAuth.deleteFile('${id}');this.closest('.ctx-menu').remove()" style="color:var(--accent4)">Delete</button>`;
+      <button>Rename</button>
+      <button style="color:var(--accent4)">Delete</button>`;
+    const [ren, del] = menu.querySelectorAll('button');
+    ren.onclick = () => { menu.remove(); renameFile(id); };
+    del.onclick = () => { menu.remove(); deleteFile(id); };
     menu.style.left = event.clientX + 'px';
     menu.style.top = event.clientY + 'px';
     document.body.appendChild(menu);
@@ -418,10 +394,10 @@ const PFAuth = (function() {
         <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</button>
         <h2>Profile</h2>
         <div class="profile-info">
-          <div class="profile-avatar">${user.photoURL ? '<img src="'+user.photoURL+'">' : '<span>'+((user.displayName||'U').charAt(0).toUpperCase())+'</span>'}</div>
+          <div class="profile-avatar">${user.photoURL ? '<img src="'+esc(user.photoURL)+'">' : '<span>'+esc((user.displayName||'U').charAt(0).toUpperCase())+'</span>'}</div>
           <div>
-            <div class="profile-name">${user.displayName || 'User'}</div>
-            <div class="profile-email">${user.email}</div>
+            <div class="profile-name">${esc(user.displayName || 'User')}</div>
+            <div class="profile-email">${esc(user.email)}</div>
             <div class="profile-plan">Free Plan</div>
           </div>
         </div>
@@ -439,7 +415,7 @@ const PFAuth = (function() {
 
   // ===== Gemini AI =====
   // ===== Gemini AI via Firebase AI Logic =====
-  async function callGemini(prompt, maxTokens) {
+  async function callGemini(prompt) {
     // Wait for Firebase AI to be ready
     if (!window._firebaseAI) {
       await new Promise((resolve, reject) => {
@@ -480,8 +456,7 @@ const PFAuth = (function() {
       
       PF.showProg(60);
       const summary = await callGemini(
-        `Summarize the following document concisely. Include key points, main topics, and important details. Format with bullet points.\n\nDocument text:\n${allText.substring(0, 30000)}`,
-        2048
+        `Summarize the following document concisely. Include key points, main topics, and important details. Format with bullet points.\n\nDocument text:\n${allText.substring(0, 30000)}`
       );
       
       PF.showProg(100);
@@ -489,11 +464,16 @@ const PFAuth = (function() {
         const resultDiv = document.getElementById('aiResult');
         if (resultDiv) {
           resultDiv.style.display = 'block';
-          resultDiv.innerHTML = `<h3 style="margin-bottom:12px;font-size:16px">AI Summary</h3><div class="ai-content">${summary.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/^\* /gm, '&bull; ')}</div>`;
+          resultDiv.innerHTML = `<h3 style="margin-bottom:12px;font-size:16px">AI Summary</h3><div class="ai-content">${richText(summary)}</div>`;
         }
       }
     } catch(e) { PF.toast('Error: ' + e.message); }
     PF.hideProg();
+  }
+
+  // Escaped AI text with **bold** and line breaks (and "* " bullets) kept
+  function richText(t) {
+    return esc(t).replace(/^\* /gm, '&bull; ').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   }
 
   // AI Chat with PDF
@@ -527,7 +507,7 @@ const PFAuth = (function() {
     
     input.value = '';
     const chatArea = document.getElementById('chatMessages');
-    chatArea.innerHTML += `<div class="chat-msg user">${question}</div>`;
+    chatArea.innerHTML += `<div class="chat-msg user">${esc(question)}</div>`;
     chatArea.innerHTML += `<div class="chat-msg ai typing">Thinking...</div>`;
     chatArea.scrollTop = chatArea.scrollHeight;
     
@@ -543,7 +523,7 @@ ${chatHistory.map(m => m.role + ': ' + m.text).join('\n')}
 
 Answer the latest question:`;
 
-    const answer = await callGemini(contextPrompt, 1024);
+    const answer = await callGemini(contextPrompt);
     
     // Remove typing indicator
     const typingEl = chatArea.querySelector('.typing');
@@ -551,9 +531,9 @@ Answer the latest question:`;
     
     if (answer) {
       chatHistory.push({role: 'assistant', text: answer});
-      chatArea.innerHTML += `<div class="chat-msg ai">${answer.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>`;
+      chatArea.innerHTML += `<div class="chat-msg ai">${richText(answer)}</div>`;
     } else {
-      chatArea.innerHTML += `<div class="chat-msg ai" style="color:var(--accent4)">Could not get a response. Check your API key in Profile.</div>`;
+      chatArea.innerHTML += `<div class="chat-msg ai" style="color:var(--accent4)">Could not get a response. Please try again.</div>`;
     }
     chatArea.scrollTop = chatArea.scrollHeight;
   }
@@ -615,17 +595,10 @@ Answer the latest question:`;
       const resultDiv = document.getElementById('aiResult');
       if (resultDiv) {
         resultDiv.style.display = 'block';
-        resultDiv.innerHTML = `<h3 style="margin-bottom:12px;font-size:16px">Extracted Text</h3><div class="ai-content" style="max-height:400px;overflow-y:auto;white-space:pre-wrap;font-size:13px">${allText.substring(0, 5000)}${allText.length > 5000 ? '\n\n... (truncated, full text in download)' : ''}</div>`;
+        resultDiv.innerHTML = `<h3 style="margin-bottom:12px;font-size:16px">Extracted Text</h3><div class="ai-content" style="max-height:400px;overflow-y:auto;white-space:pre-wrap;font-size:13px">${esc(allText.substring(0, 5000))}${allText.length > 5000 ? '\n\n... (truncated, full text in download)' : ''}</div>`;
       }
     } catch(e) { PF.toast('Error: ' + e.message); }
     PF.hideProg();
-  }
-
-  // ===== Close Dashboard =====
-  function closeDashboard() {
-    const dash = document.getElementById('dashView');
-    if (dash) dash.style.display = 'none';
-    document.getElementById('homeView').style.display = '';
   }
 
   // ===== Init on load =====
@@ -636,12 +609,10 @@ Answer the latest question:`;
   }
 
   return {
-    init, showLogin, showSignup, emailAuth, googleAuth, signOut,
-    showDashboard, closeDashboard, showProfile,
-    loadFiles, createFolder, deleteFile, renameFile, fileMenu, uploadFiles,
-    saveFile,
-    aiSummarize, aiChatInit, aiChatSend, aiOCR, callGemini,
-    get user() { return user; }
+    showLogin, showSignup, emailAuth, googleAuth, signOut,
+    showDashboard, showProfile,
+    loadFiles, createFolder, uploadFiles,
+    aiSummarize, aiChatInit, aiChatSend, aiOCR, callGemini
   };
 
 })();
